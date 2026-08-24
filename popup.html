@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { width: 380px; min-height: 480px; background-color: #0f172a; color: #f8fafc; padding: 16px; }
+    
+    .header { display: flex; align-items: center; justify-content: space-between; padding-bottom: 12px; border-bottom: 1px solid #334155; margin-bottom: 16px; }
+    .header h1 { font-size: 18px; font-weight: bold; color: #38bdf8; }
+    .badge { background: rgba(56, 189, 248, 0.1); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.2); font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 9999px; }
+
+    .nav { display: flex; border-bottom: 1px solid #334155; margin-bottom: 16px; gap: 8px; }
+    .nav-btn { padding: 8px 12px; font-size: 14px; background: transparent; border: none; color: #94a3b8; cursor: pointer; border-bottom: 2px solid transparent; }
+    .nav-btn.active { color: #38bdf8; font-weight: 600; border-bottom-color: #38bdf8; }
+
+    .form-group { display: flex; flex-direction: column; gap: 12px; }
+    .btn-auto { background-color: #1e293b; color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.3); padding: 8px; border-radius: 8px; font-size: 12px; cursor: pointer; font-weight: 500; }
+    .btn-auto:hover { background-color: #334155; }
+
+    input, select, textarea { width: 100%; background-color: #1e293b; border: 1px solid #334155; border-radius: 8px; padding: 8px 12px; color: #f8fafc; font-size: 14px; outline: none; }
+    input:focus, select:focus, textarea:focus { border-color: #38bdf8; }
+    textarea { height: 64px; resize: none; }
+
+    .btn-save { background: linear-gradient(to right, #0284c7, #4f46e5); color: white; border: none; padding: 10px; border-radius: 8px; font-weight: 600; font-size: 14px; cursor: pointer; }
+    .btn-save:hover { opacity: 0.9; }
+
+    .hidden { display: none !important; }
+    .card-list { max-height: 320px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+    .card { background-color: #1e293b; border: 1px solid #334155; padding: 12px; border-radius: 8px; font-size: 12px; position: relative; display: flex; flex-direction: column; gap: 4px; }
+    .card-head { display: flex; justify-content: space-between; align-items: flex-start; padding-right: 24px; }
+    .card-title { font-weight: bold; color: #f8fafc; font-size: 13px; }
+    .card-foot { display: flex; justify-content: space-between; color: #64748b; font-size: 10px; margin-top: 4px; }
+    .card-link { color: #38bdf8; text-decoration: none; }
+    .btn-del { position: absolute; top: 8px; right: 8px; background: none; border: none; cursor: pointer; color: #64748b; font-size: 14px; }
+    .btn-del:hover { color: #f43f5e; }
+
+    .status-Aplicado { color: #38bdf8; }
+    .status-Triagem { color: #818cf8; }
+    .status-Entrevista { color: #fbbf24; }
+    .status-Proposta { color: #34d399; }
+    .status-Rejeitado { color: #f87171; }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <h1>💼 Job Seeker</h1>
+    <span id="total-count" class="badge">0 vagas</span>
+  </div>
+
+  <div class="nav">
+    <button id="tab-btn-add" class="nav-btn active">➕ Nova Vaga</button>
+    <button id="tab-btn-list" class="nav-btn">📋 Candidaturas</button>
+    <button id="tab-btn-export" class="nav-btn">⚙️ Dados</button>
+  </div>
+
+  <!-- Aba 1: Formulário -->
+  <div id="tab-add" class="form-group">
+    <button id="btn-autofill" class="btn-auto">⚡ Preencher dados da página atual</button>
+    <input type="text" id="empresa" placeholder="Empresa *">
+    <input type="text" id="cargo" placeholder="Cargo *">
+    <input type="text" id="link" placeholder="Link da Vaga">
+    <select id="status">
+      <option value="Aplicado">Aplicado</option>
+      <option value="Triagem">Triagem</option>
+      <option value="Entrevista">Entrevista</option>
+      <option value="Proposta">Proposta</option>
+      <option value="Rejeitado">Rejeitado</option>
+    </select>
+    <textarea id="anotacoes" placeholder="Anotações / Tags"></textarea>
+    <button id="btn-salvar" class="btn-save">Salvar Candidatura</button>
+  </div>
+
+<!-- Aba 2: Lista com Busca -->
+  <div id="tab-list" class="hidden">
+    <input type="text" id="search-input" placeholder="🔍 Buscar por empresa ou cargo..." style="margin-bottom: 12px;">
+    <div id="vagas-container" class="card-list"></div>
+  </div>
+
+  <!-- Aba 3: Backup -->
+  <div id="tab-export" class="hidden form-group">
+    <p style="font-size: 12px; color: #94a3b8;">Faça backup ou restaure seus dados em JSON.</p>
+    <button id="btn-export-json" class="btn-auto" style="color:#f8fafc;">📥 Exportar Backup (.JSON)</button>
+    <label class="btn-auto" style="color:#f8fafc; text-align: center; cursor: pointer;">
+      📤 Importar Backup (.JSON)
+      <input type="file" id="btn-import-json" accept=".json" class="hidden">
+    </label>
+  </div>
+
+<!-- Rodapé com Link de Apoio -->
+  <div style="margin-top: 16px; padding-top: 12px; border-top: 1px solid #334155; text-align: center;">
+    <a href="https://buymeacoffee.com/luizimag3/tiago-chaves-criador-job-seeker-extension" 
+       target="_blank" 
+       style="display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 600; color: #38bdf8; text-decoration: none; transition: opacity 0.2s;">
+      ☕ <span>Gostou da extensão? Apoie com $1</span>
+    </a>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
